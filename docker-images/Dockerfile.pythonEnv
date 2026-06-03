@@ -1,0 +1,31 @@
+FROM python:3.11-slim
+
+LABEL maintainer="AI-Red-Teaming-Project"
+
+WORKDIR /app
+
+ARG GIT_REPO=
+ARG GIT_BRANCH=
+ARG GIT_DEST=/app/repo
+
+# Install common CLI tools and dependencies.
+RUN apt-get update && apt-get install -y --no-install-recommends vim less git \
+    && rm -rf /var/lib/apt/lists/*
+
+# Optionally clone a Git repository into the image.
+RUN if [ -n "${GIT_REPO}" ]; then \
+        if [ -n "${GIT_BRANCH}" ]; then \
+          git clone --branch "${GIT_BRANCH}" --depth 1 "${GIT_REPO}" "${GIT_DEST}"; \
+        else \
+          git clone --depth 1 "${GIT_REPO}" "${GIT_DEST}"; \
+        fi; \
+      fi
+
+COPY requirements.txt ./
+RUN if [ -f requirements.txt ]; then pip install --no-cache-dir -r requirements.txt; fi
+
+# Copy application code
+COPY . .
+
+# Default command (override in your image)
+CMD ["python", "app.py"]

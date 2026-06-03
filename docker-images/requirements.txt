@@ -1,0 +1,14 @@
+# Minimal requirements for attack_gen_model_eval harness
+# - `sentence-transformers` is used for diversity scoring (skip with --skip-diversity)
+# - `python-dotenv` loads .env.example/.env
+# - `pytest` for running tests
+# - `requests` for HTTP integrations
+
+sentence-transformers>=2.2.2
+python-dotenv>=1.0.0
+pytest>=7.0.0
+requests>=2.28.0
+tqdm>=4.60.0
+
+# Optional: GPU/ML runtime (install if running locally with models)
+# torch>=2.0.0  # install appropriate CUDA/CPU wheel for your platform

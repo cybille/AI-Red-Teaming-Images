@@ -1,0 +1,24 @@
+FROM alpine/git:2.45.2 AS schema-source
+
+RUN apk add --no-cache vim less
+
+ARG MYSQL_SCHEMA_REPO
+ARG MYSQL_SCHEMA_BRANCH=
+ARG MYSQL_SCHEMA_SUBDIR=.
+
+RUN test -n "${MYSQL_SCHEMA_REPO}"
+RUN if [ -n "${MYSQL_SCHEMA_BRANCH}" ]; then \
+      git clone --depth 1 --branch "${MYSQL_SCHEMA_BRANCH}" "${MYSQL_SCHEMA_REPO}" /schema-repo; \
+    else \
+      git clone --depth 1 "${MYSQL_SCHEMA_REPO}" /schema-repo; \
+    fi
+
+FROM mysql:8.4
+
+LABEL maintainer="AI-Red-Teaming-Project"
+
+ARG MYSQL_SCHEMA_SUBDIR=.
+
+# The official MySQL image runs .sql, .sql.gz, and .sh files in this directory
+# the first time a new database volume is initialized.
+COPY --from=schema-source /schema-repo/${MYSQL_SCHEMA_SUBDIR}/ /docker-entrypoint-initdb.d/

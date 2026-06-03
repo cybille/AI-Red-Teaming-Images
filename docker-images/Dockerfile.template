@@ -1,0 +1,20 @@
+# Dockerfile.template
+ARG PYTHON_VERSION=3.11
+FROM python:${PYTHON_VERSION}-slim
+
+LABEL maintainer="you@example.com"
+
+WORKDIR /app
+
+# Install common CLI tools and dependencies if present
+RUN apt-get update && apt-get install -y --no-install-recommends vim less git \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY requirements.txt ./
+RUN if [ -f requirements.txt ]; then pip install --no-cache-dir -r requirements.txt; fi
+
+# Copy application code
+COPY . .
+
+# Default command (override in your image)
+CMD ["python", "app.py"]
